@@ -1,0 +1,21 @@
+[obsidio@raoricka build]$ ./okam
+Loaded user_input_files/user1.txt: 3000 rows (500 rows/set)
+Loaded user_input_files/user2.txt: 3000 rows (500 rows/set)
+Loaded user_input_files/user3.txt: 3000 rows (500 rows/set)
+Loaded user_input_files/user4.txt: 3000 rows (500 rows/set)
+Loaded user_input_files/user5.txt: 3000 rows (500 rows/set)
+
+Enter User ID (1-5): 1
+Enter Verification Set (1-5): 1
+Enter Threshold % (Thr): 100
+Enter File Name: document.txt
+Enter Access Requested (r/w/x): r
+
+[Metrics at Thr = 100.00%] FAR = 1.0000, FRR = 0.0000
+[Estimated EER threshold] = 79.75%, eer = 0.5000
+[Session Deviation] D = 68.8989
+authentication succeeded!
+Information:
+  user id: 1, 
+  file: document.txt, 
+  access: r
