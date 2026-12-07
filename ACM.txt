@@ -1,0 +1,7 @@
+	user1	user2	user3	user4	user5	
+file1: 	rwx	rw	d	rx	d
+file2: 	rwx	rwx	d	d	rwx
+file3: 	rwx	rx	rw	d	d
+file4: 	rwx	d	rw	r	r
+file5: 	rwx	r	d	r	d
+file6: 	rwx	d	d	d	r

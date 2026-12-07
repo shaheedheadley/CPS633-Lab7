@@ -11,3 +11,4 @@ file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/user_input_files DESTINATION ${CMAKE_CURRE
 
 # define executable
 add_executable(okam main.c)
+add_executable(edit edit_acm.c)
