@@ -9,6 +9,7 @@
 #define MAX_ROWS 3000
 #define NUM_SETS 6 
 #define VERIFY_SETS 5
+#define ACM_FILE "../ACM.txt"
 
 // made a struct to turn the contents of each line read from the txt files
 // into an object (last lab we did a messier method)
@@ -27,6 +28,24 @@ typedef struct {
     int set_size;
     KeystrokeRow rows[MAX_ROWS];
 } User;
+
+// struct to handle individual columns for Access Control Matrix
+//   - (ACM is represented using Access Control Lists, ACL is by column)
+//   - 5 Strings representing permissions for 5 users (r, w, x, rw, rwx, etc.)
+//   - uses char[4] to handle largest possible permission string (rwx) + '\0'
+typedef struct {
+    char user1[4];
+    char user2[4];
+    char user3[4];
+    char user4[4];
+    char user5[4];
+} ACL;
+
+// node struct for ACL linked list generation (for ACM)
+typedef struct ACLNode {
+	ACL ACMFile;
+    struct ACLNode *next;
+} ACLNode;
 
 // load user data from tab-delimited .txt file 
 // (skipping the 1st header line, since its column titles)
@@ -167,11 +186,117 @@ void find_eer(const User users[NUM_USERS], int target_uid) {
     printf("[Estimated EER threshold] = %.2f%%, eer = %.4f\n", best_thr, best_eer);
 }
 
-// handoff info to authorization module (runs when the devation is satisfied)
-// START HERE FOR PART 3
-void pass_to_authorization(int user_id, const char *filename, char access_type) {
-    printf("authentication succeeded!\nInformation:\n  user id: %d, \n  file: %s, \n  access: %c\n", user_id, filename, access_type);
+// helper to insert linked list terms at the end (to create ACL)
+void insert_node_end(ACLNode *node, ACL acl) {
+    // make an ACLNode pointer so value persists outside of function scope
+    //   - use malloc to allocate memory for struct (so data persists)
+    //   - must assign memory or else the variable just holds a random address
+    ACLNode* newNode = (ACLNode*)malloc(sizeof(struct ACLNode));
 
+    // update new node with ACL
+    newNode->ACMFile = acl;
+    newNode->next = NULL;
+
+    // use temp node to traverse through actual node (assign temp to pointer of node)
+    ACLNode* temp = node;
+
+    // traverse until last node, then set next pointer of last node to the new one
+    //   - recall: a->b is a shorthand for (*a).b aka dereference then access
+    while (temp->next != NULL) {
+        temp = temp->next;
+    }
+    temp->next = newNode;
+}
+
+// retrieves ACM from file and builds linked list of ACLs
+void load_acm(ACLNode *node) {
+	FILE *fp = fopen(ACM_FILE, "r");
+	if (fp == NULL) {
+		printf("file ACM.txt not found");
+		exit(EXIT_FAILURE);
+	}
+
+	char line[50];
+	
+	// discard first line with matrix headers
+	fgets(line, sizeof(line), fp);
+
+	ACL temp;
+
+	// read first line of ACM (for file 1) to create head of linked list
+	fgets(line, sizeof(line), fp);
+	sscanf(line, "%*s %s %s %s %s %s", temp.user1, temp.user2, temp.user3, temp.user4, temp.user5);
+	node->ACMFile = temp; 	
+	node->next = NULL;
+
+	// read remaining lines of ACM (files 2-6) to create rest of linked list
+	while (fgets(line, sizeof(line), fp) != NULL) {	
+		
+		// uses %*s to discard first string in each row (row label specifying file name)
+		sscanf(line, "%*s %s %s %s %s %s", temp.user1, temp.user2, temp.user3, temp.user4, temp.user5);
+		
+		insert_node_end(node, temp);
+	}
+	fclose(fp);
+}
+
+// handoff info to authorization module (runs when the devation is satisfied)
+//   - traverses linked list of ACLs to determine permissions for user on specified file
+void acl_authorization(ACLNode *node, int user_id, int file, char access_type) {
+    ACLNode* temp = node;
+	char perms[4];
+	int index = 1;
+	
+	// rudimentary way of checking for access right matches
+	int hits = 0;
+	
+	// retrieve node with matching file number
+	while (index < file && temp != NULL) { 	
+		temp = temp->next;
+		index++;
+	}
+
+	// utilize a switch statement to find corresponding user perms with passed user_id
+	switch (user_id) {
+		case 1:
+			strcpy(perms, temp->ACMFile.user1);
+			break;
+		case 2:
+			strcpy(perms, temp->ACMFile.user2);
+			break;
+		case 3:
+			strcpy(perms, temp->ACMFile.user3);
+			break;
+		case 4:
+			strcpy(perms, temp->ACMFile.user4);
+			break;
+		case 5:
+			strcpy(perms, temp->ACMFile.user5);
+			break;
+		default:
+			break;
+	}
+
+	// handle default: if 'd' found in ACM, perm is x	
+	if (strcmp(perms, "d") == 0) {
+		strcpy(perms, "x");
+	}
+
+	printf("\nRequest Information:\n\tUser ID: %d\n\tFile #:%d\n\tRequested Access:%cs\n\tActual Access:%s\n\n",
+		user_id, file, access_type, perms);
+
+	// checking if access is default or not and handling accordingly
+	for (int i = 0; i < strlen(perms); i++) {
+		if (access_type == perms[i]) {
+			printf("Your %c access request to file %d is granted.\n", access_type, file);
+			hits++;
+			break;
+		}	
+	}
+
+	if (hits == 0) {
+		printf("You only have %s access rights to file %d.\n", perms, file);
+	}
 }
 
 int main(void) {
@@ -195,10 +320,13 @@ int main(void) {
                data_files[u], users[u].total_rows, users[u].set_size);
     }
 
-    // vars needed for input 
-    int claimed_uid, session_idx;
+    // creates an initial ACL node and loads it with the ACM in ACM.txt
+	ACLNode acl;
+	load_acm(&acl);
+
+	// vars needed for input 
+    int claimed_uid, session_idx, target_file;
     double threshold;
-    char target_file[64];
     char access_type;
 
     // take in the 5 inputs needed to pass to authorization 
@@ -208,8 +336,8 @@ int main(void) {
     scanf("%d", &session_idx);
     printf("Enter Threshold %% (Thr): ");
     scanf("%lf", &threshold);
-    printf("Enter File Name: ");
-    scanf("%63s", target_file);
+    printf("Enter File # (1-6): ");
+    scanf("%d", &target_file);
     printf("Enter Access Requested (r/w/x): ");
     scanf(" %c", &access_type);
 
@@ -237,7 +365,7 @@ int main(void) {
     // to be longer in dwell and fly time than others; typing speed is not the only metric
     // used as a comparison from the verification set being used as a live login comparison
     if (D < threshold) {
-        pass_to_authorization(users[uid].id, target_file, access_type);
+        acl_authorization(&acl, users[uid].id, target_file, access_type);
     } else {
         printf("Access Failed!\n"); // fail if there the specified similarity requirement is not satisfied
     }

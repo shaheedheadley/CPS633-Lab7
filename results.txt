@@ -1,4 +1,34 @@
-[obsidio@raoricka build]$ ./okam
+For OKAM:
+
+---------------EXAMPLE 1: INCORRECT RIGHTS----------------
+
+daniel@dtrakas:~/CPS633-Lab7/build$ ./okam
+Loaded user_input_files/user1.txt: 3000 rows (500 rows/set)
+Loaded user_input_files/user2.txt: 3000 rows (500 rows/set)
+Loaded user_input_files/user3.txt: 3000 rows (500 rows/set)
+Loaded user_input_files/user4.txt: 3000 rows (500 rows/set)
+Loaded user_input_files/user5.txt: 3000 rows (500 rows/set)
+
+Enter User ID (1-5): 2
+Enter Verification Set (1-5): 2
+Enter Threshold % (Thr): 70
+Enter File # (1-6): 2
+Enter Access Requested (r/w/x): r
+
+[Metrics at Thr = 70.00%] FAR = 0.2500, FRR = 0.6000
+[Estimated EER threshold] = 76.75%, eer = 0.5250
+[Session Deviation] D = 66.1112
+
+Request Information:
+	User ID: 2
+	File #:2
+	Requested Access:rs
+	Actual Access:x
+
+You only have x access rights to file 2.
+
+----------------EXAMPLE 2: CORRECT RIGHTS-----------------
+daniel@dtrakas:~/CPS633-Lab7/build$ ./okam
 Loaded user_input_files/user1.txt: 3000 rows (500 rows/set)
 Loaded user_input_files/user2.txt: 3000 rows (500 rows/set)
 Loaded user_input_files/user3.txt: 3000 rows (500 rows/set)
@@ -8,14 +38,87 @@ Loaded user_input_files/user5.txt: 3000 rows (500 rows/set)
 Enter User ID (1-5): 1
 Enter Verification Set (1-5): 1
 Enter Threshold % (Thr): 100
-Enter File Name: document.txt
-Enter Access Requested (r/w/x): r
+Enter File # (1-6): 4
+Enter Access Requested (r/w/x): w
 
 [Metrics at Thr = 100.00%] FAR = 1.0000, FRR = 0.0000
 [Estimated EER threshold] = 79.75%, eer = 0.5000
 [Session Deviation] D = 68.8989
-authentication succeeded!
-Information:
-  user id: 1, 
-  file: document.txt, 
-  access: r
+
+Request Information:
+	User ID: 1
+	File #:4
+	Requested Access:ws
+	Actual Access:rwx
+
+Your w access request to file 4 is granted.
+
+---------------------------------------------------------
+---------------------------------------------------------
+---------------------------------------------------------
+
+For ACM Editor:
+
+
+daniel@dtrakas:~/CPS633-Lab7/build$ ./edit
+Loaded ACM from file '../ACM.txt'. Current Matrix: 
+------------------------------------------------
+		user1	user2	user3	user4	user5	
+file1: 	rwx		rw		d		rx		d
+file2: 	rwx		d		d		d		rwx
+file3: 	rwx		rx		rw		d		d
+file4: 	rwx		d		rw		r		r
+file5: 	rwx		r		d		r		d
+file6: 	rwx		d		d		d		r
+------------------------------------------------
+
+Enter a file (1-6): 2
+Enter a user (user1-user5): user2
+
+Please enter a new set of permissions: 
+NOTE: Must be in order (r)ead, (w)rite, e(x)ecute
+	- To add read and execute, enter 'rx'
+	- To add only write, enter 'w'
+	- To set public default, enter 'd'
+rwx
+Updating permissions for user2 on file2 as 'rwx'.
+
+
+Permissions Updated! Press ENTER to continue.
+
+Loaded ACM from file '../ACM.txt'. Current Matrix: 
+------------------------------------------------
+		user1	user2	user3	user4	user5	
+file1: 	rwx		rw		d		rx		d
+file2: 	rwx		rwx		d		d		rwx
+file3: 	rwx		rx		rw		d		d
+file4: 	rwx		d		rw		r		r
+file5: 	rwx		r		d		r		d
+file6: 	rwx		d		d		d		r
+------------------------------------------------
+
+Enter a file (1-6): 4 
+Enter a user (user1-user5): user4
+
+Please enter a new set of permissions: 
+NOTE: Must be in order (r)ead, (w)rite, e(x)ecute
+	- To add read and execute, enter 'rx'
+	- To add only write, enter 'w'
+	- To set public default, enter 'd'
+w
+Updating permissions for user4 on file4 as 'w'.
+
+
+Permissions Updated! Press ENTER to continue.
+
+Loaded ACM from file '../ACM.txt'. Current Matrix: 
+------------------------------------------------
+		user1	user2	user3	user4	user5	
+file1: 	rwx		rw		d		rx		d
+file2: 	rwx		rwx		d		d		rwx
+file3: 	rwx		rx		rw		d		d
+file4: 	rwx		d		rw		w		r
+file5: 	rwx		r		d		r		d
+file6: 	rwx		d		d		d		r
+------------------------------------------------
+...

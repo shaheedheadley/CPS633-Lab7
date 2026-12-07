@@ -45,10 +45,12 @@ Continue writing here...
     `cmake --build .`
 4. Run the executable:
     `./okam`
+5. To run the ACM editor:
+	`./edit`
 
 ### Results
 Resulting output of program is located in `results.txt`.
 
 ### Findings & Observations
 1. As described in the project description, we found that you cannot implement the same estimated error for every single pair of users since their individual deviations may differ differently.
-2. (NOTE ABOUT AUTHORIZATION...)
+2. Specifically with authorization, we found ACL implementation to be streamlined through the use of linked lists.
